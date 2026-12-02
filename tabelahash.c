@@ -7,6 +7,8 @@
 
 int HashInicializar(TabelaHASH *hTabela, int capacidadeInicial){
     
+    if(!hTabela || capacidadeInicial <= 0) return -1;
+
     if(capacidadeInicial <= 0) return -1;
 
     hTabela->listaDeAnagramas = calloc(capacidadeInicial, sizeof(EntradaHash));
@@ -37,7 +39,7 @@ int HashInicializar(TabelaHASH *hTabela, int capacidadeInicial){
     srand(time(NULL));
 
     for(int j = 0; j < TAM_PESOS; j++){
-        hTabela->pesos[j] = 1 + (int) (1000.0 * rand() / 100);
+        hTabela->pesos[j] = 1 + rand() % 5;//valores de pesos entre 1 e 100
     }
 
     return 1;// deu bom
@@ -125,9 +127,7 @@ int HashInserir(TabelaHASH *hTabela, char *palavraChave, char *palavraNova){
     if(achouNaExistente == 1){
         resultado = listaInserirUnica(entradaH->palavrasLista, palavraNova);//funcao da Lista para inserir a palavra NORMAL na lista de anagramas
         //'entradaH->palavrasLista' é do tipo 'Lista' - então usa ela pra comunicação entre o TAD Lista
-        
-        if(resultado == 1)//1 se bem sucedido
-            return resultado;
+        return resultado;//retorna para verificação (-1 se nn deu)
     }
     //SITUAÇÃO 2 - se a chave AINDA NÃO EXISTE e preciso inserir na TABELA
     else {
@@ -147,16 +147,16 @@ int HashInserir(TabelaHASH *hTabela, char *palavraChave, char *palavraNova){
             return -1;
         }
 
-        listaInicializar(novaChave->palavrasLista);
+        listaInicializar(ListaNova);//deve ser tipo lista
 
-        //funcao da Lista para inserir a PALAVRA NOVA na lista de anagramas
-        resultado = listaInserirUnica(entradaH->palavrasLista, palavraChave);
+        //funcao da Lista para inserir a PALAVRA NOVA na lista de anagramas que foi criada
+        resultado = listaInserirUnica(ListaNova, palavraChave);
         
         //se deu ruim (resultado = -1) lebera tudo e finaliza
         if(resultado == -1){
-            listaLiberar(novaChave->palavrasLista);
-            free(novaChave);
+            listaLiberar(ListaNova);
             free(ListaNova);
+            free(novaChave);
             return -1;
         }
 
@@ -178,9 +178,9 @@ void HashLiberar(TabelaHASH *hTabela){
     if(!hTabela) return;
 
     for(int i = 0; i < hTabela->capacidadeTotal; i++){
-        if(hTabela->listaDeAnagramas[i]->chave != NULL){
-            free(hTabela->listaDeAnagramas[i]->chave);
-            listaLiberar(hTabela->listaDeAnagramas[i]->palavrasLista);
+        if(hTabela->listaDeAnagramas[i].chave != NULL){
+            free(hTabela->listaDeAnagramas[i].chave);
+            listaLiberar(hTabela->listaDeAnagramas[i].palavrasLista);
         }
     }
 
