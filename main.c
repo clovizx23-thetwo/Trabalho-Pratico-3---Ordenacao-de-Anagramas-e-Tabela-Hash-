@@ -5,7 +5,7 @@
 
 #define TAMANHO_FRASE 1000
 //#include <time.h>
-//#include "lista.h"
+#include "lista.h"
 //#include "tabelahash.h"
 
 char * tratarString(char[]);
@@ -89,6 +89,20 @@ int contarPalavras(char * texto) {
    return cont;   
 }
 
-char **listarPalavras(char * texto) {
-   //TODO
+Lista *listarPalavras(char *frase) {
+
+    if (frase == NULL) return NULL;
+
+    Lista *lista = criarLista();
+
+    if (lista == NULL) return NULL;
+
+    char *palavra = strtok(frase, " \t\n"); //Separa a string e retorna o primeiro item separado de " ", "\t" ou "\n"
+
+    while (palavra != NULL) {
+      listaInsere(lista, palavra);
+      palavra = strtok(NULL, " \t\n");
+    }
+
+    return lista;
 }
