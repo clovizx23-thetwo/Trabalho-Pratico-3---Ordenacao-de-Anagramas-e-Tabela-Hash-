@@ -37,7 +37,7 @@ int HashInicializar(TabelaHASH *hTabela, int capacidadeInicial){
     srand(time(NULL));
 
     for(int j = 0; j < TAM_PESOS; j++){
-        hTabela->pesos[j] = 1 + (int) (100.0 * rand() % 100);
+        hTabela->pesos[j] = 1 + (int) (1000.0 * rand() / 100);
     }
 
     return 1;// deu bom
@@ -163,7 +163,7 @@ int HashInserir(TabelaHASH *hTabela, char *palavraChave, char *palavraNova){
         entradaH->chave = novaChave;//passa a novaChave já atualizada pra chave da NOVA LISTA
         entradaH->palavrasLista = ListaNova;//tranfere a NOVA LISTA para a TABELA
         
-        hTabela->quantidade++;//aumenta a quantidade atual da lista
+        hTabela->quantidade++;//aumenta a quantidade de ITENS da TABELA
         
         return 1;//deu CERTO
     }
@@ -180,7 +180,7 @@ void HashLiberar(TabelaHASH *hTabela){
     for(int i = 0; i < hTabela->capacidadeTotal; i++){
         if(hTabela->listaDeAnagramas[i]->chave != NULL){
             free(hTabela->listaDeAnagramas[i]->chave);
-            ListaLiberar(hTabela->listaDeAnagramas[i]->palavrasLista);
+            listaLiberar(hTabela->listaDeAnagramas[i]->palavrasLista);
         }
     }
 
