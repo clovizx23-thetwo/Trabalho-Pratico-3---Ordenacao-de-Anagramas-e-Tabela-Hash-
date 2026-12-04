@@ -4,7 +4,10 @@
 
 Lista *listaCria() {
     Lista *lista = malloc(sizeof(Lista));
-    if (lista == NULL) return NULL;
+    if(lista == NULL){
+        free(lista);
+        return NULL;
+    }
 
     lista->tamanho = 0;
     lista->cabeca = malloc(sizeof(Celula));
