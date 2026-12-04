@@ -9,8 +9,6 @@ int HashInicializar(TabelaHASH *hTabela, int capacidadeInicial){
     
     if(!hTabela || capacidadeInicial <= 0) return -1;
 
-    if(capacidadeInicial <= 0) return -1;
-
     hTabela->listaDeAnagramas = calloc(capacidadeInicial, sizeof(EntradaHash));
     //vetor de EntradaHASH's, com chaves
     /*só os ponteiros *chave vão começar NULL, usando calloc fica melhor
@@ -39,13 +37,17 @@ int HashInicializar(TabelaHASH *hTabela, int capacidadeInicial){
     srand(time(NULL));
 
     for(int j = 0; j < TAM_PESOS; j++){
-        hTabela->pesos[j] = 1 + rand() % 5;//valores de pesos entre 1 e 100
+        hTabela->pesos[j] = 1 + rand() % 100;//valores de pesos gerados entre 1 e 100
     }
 
     return 1;// deu bom
 }
 
-//as letras devem ser ORDENADAS antes de chamar esta função aqui
+/*
+As letras das palavras devem ser ORDENADAS antes de chamar esta função aqui
+receber palavras normalizadas e previamente ordenadas,
+considerando uma tabela devidamente inicializada.
+*/
 int StringEmChaveTransformers(TabelaHASH *hTabela, char *palavraChave){
     unsigned int soma = 0;//no código do professor Pedro (soma sempre positiva)
     int tamanhoString = strlen(palavraChave);
@@ -66,8 +68,9 @@ modifiquei ela para retornar também o índice onde a CHAVE foi encontrada
 por que facilitará na necessidade de inerir uma palavra nova
 */
 int HashLocalizaPosicao(TabelaHASH *hTabela, char *palavraChave, int *achou){
+    
     if(!hTabela || !palavraChave) return -1;
-    if(!hTabela->listaDeAnagramas) return -1;
+    if(!hTabela->listaDeAnagramas || hTabela->capacidadeTotal <= 0) return -1;
 
     *achou = 0;//caso não encontre uma chave EXISTENTE
 
@@ -101,8 +104,11 @@ int HashLocalizaPosicao(TabelaHASH *hTabela, char *palavraChave, int *achou){
 }
 
 /*
-Entrada vazia: *chave == NULL
+Entrada vazia: chave == NULL
 apenas 1 condição para representar posição livre na tabela.
+
+A LISTA: armazena as palavras originais (não ordenadas) que são anagramas entre si.
+AS CHAVES: servem para localizar a lista correspondente.
 */
 int HashInserir(TabelaHASH *hTabela, char *palavraChave, char *palavraNova){
 
@@ -136,8 +142,8 @@ int HashInserir(TabelaHASH *hTabela, char *palavraChave, char *palavraNova){
 
         if(!novaChave) return -1;
 
-        //passa a nova palavra para a chave da nova lista que vai ser criada
-        strcpy(novaChave, palavraChave);
+        //passa a nova PALAVRA NOVA NÃO ORDENADA para a chave da nova lista que vai ser criada
+        strcpy(novaChave, palavraNova);
         
         //Aloca memória pro meu TAD Lista
         Lista *ListaNova = malloc(sizeof(Lista));
@@ -150,10 +156,10 @@ int HashInserir(TabelaHASH *hTabela, char *palavraChave, char *palavraNova){
         listaInicializar(ListaNova);//deve ser tipo lista
 
         //funcao da Lista para inserir a PALAVRA NOVA na lista de anagramas que foi criada
-        resultado = listaInserirUnica(ListaNova, palavraChave);
+        resultado = listaInserirUnica(ListaNova, palavraChave);//retorna 1 se deu CERTO (se o grupo foi criado)
         
         //se deu ruim (resultado = -1) lebera tudo e finaliza
-        if(resultado == -1){
+        if(resultado != 1){
             listaLiberar(ListaNova);
             free(ListaNova);
             free(novaChave);
@@ -175,14 +181,21 @@ void HashImprimeNaOrdem(TabelaHASH *hTabela){
 
 void HashLiberar(TabelaHASH *hTabela){
     
-    if(!hTabela) return;
+    if(!hTabela || !hTabela->listaDeAnagramas) return;//pra não percorrer vetor que não existe
 
-    for(int i = 0; i < hTabela->capacidadeTotal; i++){
+    for(int i = 0; i < hTabela->capacidadeTotal; i++){//percorre a tabela liberando as listas de anagramas
+
         if(hTabela->listaDeAnagramas[i].chave != NULL){
+
             free(hTabela->listaDeAnagramas[i].chave);
-            listaLiberar(hTabela->listaDeAnagramas[i].palavrasLista);
+            
+            listaLiberar(hTabela->listaDeAnagramas[i].palavrasLista);//libera as CÉLULAS da lista de anagramas
+            free(hTabela->listaDeAnagramas[i].palavrasLista);//libera a MEMÓRIA alocada para a lista (foi alocada com malloc dentro da HashInserir)
         }
     }
 
-    hTabela = NULL;
+    free(hTabela->listaDeAnagramas);//libera a MEMÓRIA alocada para a tabela hash
+    hTabela->listaDeAnagramas = NULL;
+    hTabela->capacidadeTotal = 0;
+    hTabela->quantidade = 0;
 }
