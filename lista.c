@@ -1,16 +1,23 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "lista.h"
 
 Lista *listaCria() {
     Lista *lista = malloc(sizeof(Lista));
-    if(lista == NULL){
+    if (lista == NULL) {
+        return NULL;
+    }
+
+    lista->cabeca = malloc(sizeof(Celula));
+    if (lista->cabeca == NULL) {
         free(lista);
         return NULL;
     }
 
+    lista->cabeca->proxima = NULL;
+    lista->cabeca->palavra = NULL;
     lista->tamanho = 0;
-    lista->cabeca = malloc(sizeof(Celula));
     lista->ultima = lista->cabeca;
 
     return lista;
@@ -32,23 +39,23 @@ void listaLiberar(Lista *lista) {
 }
 
 int listaEncontrarItem(Lista *lista, char *palavra) { //retorna o indice e -1 se nao encontrar
-    if (lista == NULL) return -1;
+    if (lista == NULL || palavra == NULL || lista->cabeca == NULL) return -1;
     int i = 0;
-    Celula *atual = lista->cabeca;
+    Celula *atual = lista->cabeca->proxima;
 
-    while (atual->proxima != NULL) {
-        atual = atual->proxima;
-        if(strcmp(atual->palavra, palavra) == 0)
+    while (atual != NULL) {
+        if (strcmp(atual->palavra, palavra) == 0)
             return i;
+        atual = atual->proxima;
         i++;
     }
 
-    return -1;   
-
+    return -1;
 }
 
-
 bool listaInsere(Lista *lista, char *palavra) {
+    if (lista == NULL || palavra == NULL) return false;
+
     Celula *novaCelula = malloc(sizeof(Celula));
     if (novaCelula == NULL) return false;
     novaCelula->palavra = malloc(strlen(palavra) + 1);
@@ -58,18 +65,55 @@ bool listaInsere(Lista *lista, char *palavra) {
     }
 
     strcpy(novaCelula->palavra, palavra);
-    lista->ultima->proxima = novaCelula;
     novaCelula->proxima = NULL;
+
+    lista->ultima->proxima = novaCelula;
+    lista->ultima = novaCelula;
+    lista->tamanho++;
 
     return true;
 }
 
 bool listaRemove(Lista *lista, char *palavra) {
+    if (lista == NULL || palavra == NULL || lista->cabeca == NULL) return false;
+
+    Celula *anterior = lista->cabeca;
+    Celula *atual = lista->cabeca->proxima;
+
+    while (atual != NULL) {
+        if (strcmp(atual->palavra, palavra) == 0) {
+            anterior->proxima = atual->proxima;
+            if (atual == lista->ultima) {
+                lista->ultima = anterior;
+            }
+            free(atual->palavra);
+            free(atual);
+            lista->tamanho--;
+            return true;
+        }
+        anterior = atual;
+        atual = atual->proxima;
+    }
+
     return false;
 }
 
 bool listaInserirUnica(Lista *lista, char *palavra) { //só insere se a palavra não existe na lista;
-    if(listaEncontrarItem(lista,palavra) == -1) 
-        return listaInsere(lista,palavra);
-    else return false;
+    if (listaEncontrarItem(lista, palavra) == -1)
+        return listaInsere(lista, palavra);
+    else
+        return false;
+}
+
+void listaImprimir(Lista *lista) {
+    if (lista == NULL || lista->cabeca == NULL) return;
+
+    Celula *atual = lista->cabeca->proxima;
+    while (atual != NULL) {
+        printf("%s", atual->palavra);
+        if (atual->proxima != NULL) {
+            printf(" ");
+        }
+        atual = atual->proxima;
+    }
 }
