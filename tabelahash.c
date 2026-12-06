@@ -246,12 +246,98 @@ void CoutingSortCaracteres(RadixPortas *vetorRadix, RadixPortas *vetorAuxB, int 
     }
 }
 
-//Usa o Counting Sort para ordenar as CHAVES da Tabela Hash, conforme a ordem alfabética delas.
-bool RadixSortSonGoku(RadixPortas *vetorRadiz, int tamanhoVetorRadix, int tamanhoMaiorChave){
+/*
+Usa o Counting Sort para ordenar as CHAVES da Tabela Hash, conforme a ordem alfabética delas.
+
+Movimentar as estruturas do vetorRadix durante a ordenação
+sem alterar as posições originais da Tabela Hash.
+*/
+bool RadixSortSonGoku(RadixPortas *vetorRadix, int tamanhoVetorRadix, int tamanhoMaiorChave){
+    
+    if(!vetorRadix) return false;
+
+    if(tamanhoMaiorChave <= 1)//pode estar VAZIO, com ZERO elementos OU com valor NEGATIVADO
+        return true;
+
+    RadixPortas *vetorAuxB = malloc(sizeof(RadixPortas) * tamanhoVetorRadix);
+
+    if(!vetorAuxB) return false;
+
+    //O RADIX só coordena as operações do Counitng
+    for(int posicaoChaveNaTabela = tamanhoMaiorChave; posicaoChaveNaTabela >= 0; posicaoChaveNaTabela--){
+        //se tamanhoMaiorChave == 8, o Counting vai ser chamado 8 vezes (indices: 0 a 7 da palavra chave)
+        CountingSortCaracteres(vetorRadix, vetorAuxB, tamanhoVetorRadix, posicaoChaveNaTabela);
+        //em cada chamada, todos grupos serão ordenados considerando os caracateres DAQUELA posição específica
+    }
+
+    free(vetorAuxB);//é usado só uma vez pra cada passagem do Counting (REUTILIZADO)
+
+    return true;
 }
 
 void HashImprimeNaOrdem(TabelaHASH *hTabela){
     
+    if(!hTabela || !hTabela->listaDeAnagramas) return;
+    if(hTabela->tamanho == 0) return;
+
+    //ALOCAÇÃO do 'vetorRadix', que armazena as entradas da Tabela Hash
+    RadixPortas *vetorRadix = malloc(sizeof(RadixPortas) * hTabela->quantidade);
+    //o tamanho do vetorRadix é coerente com o tamanho ATUAL da tabela (qtd de Listas existentes)
+
+    if(!vetorRadix) return;
+
+    //controle da tabela: maior chave e tamanho do vetorRadix
+    int tamanhoVetorRadix = 0;//quantidade de listas VÁLIDAS da tabela
+    int maiorChaveTamanho = 0;//tamanho da MAIOR CHAVE válida entre das listas
+
+    for(int i = 0; i < hTabela->capacidadeTotal; i++){
+
+        //seleciona a ENTRADA da Lista da POSIÇÃO 'i' da Tabela
+        EntradaHASH *entradaH = &hTabela->listaDeAnagramas[i];
+
+        /*verificar se tem no MÍNIMO 2 palavras por que uma lista de 1 palavra
+        tem apenas a pórpra palavra ordenada como chave*/
+        if(entradaH->chave != NULL && entradaH->palavrasLista->tamanho >= 2){
+
+            //preencher os campos da Struct do RadixPortas com os dados da Tabela Hash
+            vetorRadix[tamanhoVetorRadix].entradaTabela = entradaH;
+            vetorRadix[tamanhoVetorRadix].tamanhoDaKey = strlen(entradaH->chave);
+
+            //se achar uma chave da 'entradaH' MAIOR que a MAIOR CHAVE atualmente
+            if(vetorRadix[tamanhoVetorRadix].tamanhoDaKey > tamanhoMaiorChave){
+                //atualiza pro NOVO MAIOR tamanho de uma chave
+                tamanhoMaiorChave = vetorRadix[tamanhoVetorRadix].tamanhoDaKey;
+            }
+
+            //AUMENTA o tamanho do vetor após cada inserção de uma entrada do tipo EntradaHASH
+            tamanhoVetorRadix++;
+        }
+    }
+
+    //chamar o RADIX SORT após preencher o 'vetorRadix'
+    bool verificador = RadixSortSonGoku(vetorRadix, tamanhoVetorRadix, );
+
+    if(verificador == false){
+        
+        if(tamanhoMaiorChave <= 1)
+            printf("\n\t ERRO - Tabela de elemento unitário ou vazia...\n");
+        else
+            printf("\n\t ERRO - Não foi possível executar Radix Sort em Hash...\n");
+        
+        free(vetorRadix);
+        return;
+    }
+
+    //IMPRESSÃO DAS CHAVES E DAS TABELAS
+    for(int j = 0; j < tamanhoVetorRadix; j++){
+
+        printf("%s:\t", vetorRadix[j].entradaTabela->chave);//chave da tabela na posição do vetorRadix
+        listaImprimir(vetorRadix[j].entradaTabela->palavrasLista);
+        printf("\n");
+    }
+
+    free(vetorRadix);
+    return;
 }
 
 void HashLiberar(TabelaHASH *hTabela){
