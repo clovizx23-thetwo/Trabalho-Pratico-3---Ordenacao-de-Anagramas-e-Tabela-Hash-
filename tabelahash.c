@@ -5,6 +5,13 @@
 #include <string.h>
 #include "tabelahash.h"
 
+//Pra não precisar calcular TODAS as listas de novo e calcular cada chave
+//Cada posição do vetor é um ponteiro pra uma lista
+typedef struct {
+    EntradaHash *entradaTabela;//ponteiro para a ENTRADA da TABELA
+    int tamanhoDaKey;//tamanho da chave daquela lista
+} RadixPortas;
+
 int HashInicializar(TabelaHASH *hTabela, int capacidadeInicial){
     
     if(!hTabela || capacidadeInicial <= 0) return -1;
@@ -172,6 +179,27 @@ int HashInserir(TabelaHASH *hTabela, char *palavraChave, char *palavraNova){
         return 1;//deu CERTO
     }
 }
+
+/*
+SUGESTÃO:
+Os dígitos serão substituídos por caracteres.
+O algoritmo estável é o Counting Sort.
+A ordenação começará pela última posição da maior chave e terminará na primeira posição.
+*/
+
+int IndicesDasLetras(RadixPortas radix, int posicao){//transformar cada caractere da palavra como uma posição (índice numérico pra um caractere)
+    
+    if(posicao >= radix.tamanhoDaKey)
+        return -1;
+    //Guarda o índice numérico do caracter na palavra chave (posição de uma letra)
+    int index = radix.entrada->chave[posicao] - 'a' + 1;
+
+    return index;
+}
+bool RadixSortSonGoku(TabelaHash *hash, ){
+
+}
+
 
 void HashImprimeNaOrdem(TabelaHASH *hTabela){
     
