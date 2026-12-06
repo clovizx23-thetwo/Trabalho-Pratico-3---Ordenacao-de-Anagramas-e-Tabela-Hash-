@@ -111,7 +111,7 @@ int listaInserirUnica(Lista *lista, char *palavra) { //só insere se a palavra n
             return 1;//sim
     }
     else
-        return -1;//se não achou, não insere e retorna -1
+        return 0;//não inseriu por que já existe, retorna 0
 }
 
 void listaImprimir(Lista *lista) {
