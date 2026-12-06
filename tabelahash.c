@@ -6,9 +6,9 @@
 #include "tabelahash.h"
 
 //Pra não precisar calcular TODAS as listas de novo e calcular cada chave
-//Cada posição do vetor é um ponteiro pra uma lista
+//Cada posição do vetor é um ponteiro pra uma lista (posições vazias e os grupos com uma palavra só vão ser ignorados)
 typedef struct {
-    EntradaHash *entradaTabela;//ponteiro para a ENTRADA da TABELA
+    EntradaHASH *entradaTabela;//ponteiro para a ENTRADA da TABELA
     int tamanhoDaKey;//tamanho da chave daquela lista
 } RadixPortas;
 
@@ -16,7 +16,7 @@ int HashInicializar(TabelaHASH *hTabela, int capacidadeInicial){
     
     if(!hTabela || capacidadeInicial <= 0) return -1;
 
-    hTabela->listaDeAnagramas = calloc(capacidadeInicial, sizeof(EntradaHash));
+    hTabela->listaDeAnagramas = calloc(capacidadeInicial, sizeof(EntradaHASH));
     //vetor de EntradaHASH's, com chaves
     /*só os ponteiros *chave vão começar NULL, usando calloc fica melhor
     para gerenciar e não precisar fazer 2 cofirmações de existência*/
@@ -126,7 +126,7 @@ int HashInserir(TabelaHASH *hTabela, char *palavraChave, char *palavraNova){
     int posicaoNaHash;
     int resultado;//1: inserido, 0: repetido, -1: erro
 
-    EntradaHash *entradaH;//comunicador entre o TAD da Tabela Hash e o TAD lista
+    EntradaHASH *entradaH;//comunicador entre o TAD da Tabela Hash e o TAD lista
 
     posicaoNaHash = HashLocalizaPosicao(hTabela, palavraChave, &achouNaExistente);
     //recebe o indice onde achou e se achou (Hash Pesquisa Adaptada)
@@ -190,16 +190,16 @@ A ordenação começará pela última posição da maior chave e terminará na p
 int IndicesDasLetras(RadixPortas radix, int posicao){//transformar cada caractere da palavra como uma posição (índice numérico pra um caractere)
     
     if(posicao >= radix.tamanhoDaKey)
-        return -1;
+        return 0;
     //Guarda o índice numérico do caracter na palavra chave (posição de uma letra)
-    int index = radix.entrada->chave[posicao] - 'a' + 1;
+    int index = radix.entradaTabela->chave[posicao] - 'a' + 1;
 
     return index;
 }
+
 bool RadixSortSonGoku(TabelaHash *hash, ){
 
 }
-
 
 void HashImprimeNaOrdem(TabelaHASH *hTabela){
     
