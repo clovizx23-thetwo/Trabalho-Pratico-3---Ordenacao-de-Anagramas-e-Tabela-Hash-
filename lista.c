@@ -98,11 +98,20 @@ bool listaRemove(Lista *lista, char *palavra) {
     return false;
 }
 
-bool listaInserirUnica(Lista *lista, char *palavra) { //só insere se a palavra não existe na lista;
-    if (listaEncontrarItem(lista, palavra) == -1)
-        return listaInsere(lista, palavra);
+int listaInserirUnica(Lista *lista, char *palavra) { //só insere se a palavra não existe na lista;
+    
+    if(listaEncontrarItem(lista, palavra) == -1){
+        
+        bool verificador = listaInsere(lista, palavra);
+        
+        //verifica em 'bool' se inseriu e retorna em 'int'
+        if(verificador == false)
+            return -1;//não
+        else
+            return 1;//sim
+    }
     else
-        return false;
+        return -1;//se não achou, não insere e retorna -1
 }
 
 void listaImprimir(Lista *lista) {

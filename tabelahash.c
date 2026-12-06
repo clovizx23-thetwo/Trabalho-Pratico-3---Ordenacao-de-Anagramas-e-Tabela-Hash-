@@ -256,7 +256,7 @@ bool RadixSortSonGoku(RadixPortas *vetorRadix, int tamanhoVetorRadix, int tamanh
     
     if(!vetorRadix) return false;
 
-    if(tamanhoMaiorChave <= 1)//pode estar VAZIO, com ZERO elementos OU com valor NEGATIVADO
+    if(tamanhoVetorRadix <= 1)//pode estar VAZIO, com ZERO elementos OU com valor NEGATIVADO
         return true;
 
     RadixPortas *vetorAuxB = malloc(sizeof(RadixPortas) * tamanhoVetorRadix);
@@ -264,7 +264,7 @@ bool RadixSortSonGoku(RadixPortas *vetorRadix, int tamanhoVetorRadix, int tamanh
     if(!vetorAuxB) return false;
 
     //O RADIX só coordena as operações do Counitng
-    for(int posicaoChaveNaTabela = tamanhoMaiorChave; posicaoChaveNaTabela >= 0; posicaoChaveNaTabela--){
+    for(int posicaoChaveNaTabela = tamanhoMaiorChave - 1; posicaoChaveNaTabela >= 0; posicaoChaveNaTabela--){
         //se tamanhoMaiorChave == 8, o Counting vai ser chamado 8 vezes (indices: 0 a 7 da palavra chave)
         CountingSortCaracteres(vetorRadix, vetorAuxB, tamanhoVetorRadix, posicaoChaveNaTabela);
         //em cada chamada, todos grupos serão ordenados considerando os caracateres DAQUELA posição específica
@@ -278,7 +278,7 @@ bool RadixSortSonGoku(RadixPortas *vetorRadix, int tamanhoVetorRadix, int tamanh
 void HashImprimeNaOrdem(TabelaHASH *hTabela){
     
     if(!hTabela || !hTabela->listaDeAnagramas) return;
-    if(hTabela->tamanho == 0) return;
+    if(hTabela->quantidade == 0) return;
 
     //ALOCAÇÃO do 'vetorRadix', que armazena as entradas da Tabela Hash
     RadixPortas *vetorRadix = malloc(sizeof(RadixPortas) * hTabela->quantidade);
@@ -288,7 +288,7 @@ void HashImprimeNaOrdem(TabelaHASH *hTabela){
 
     //controle da tabela: maior chave e tamanho do vetorRadix
     int tamanhoVetorRadix = 0;//quantidade de listas VÁLIDAS da tabela
-    int maiorChaveTamanho = 0;//tamanho da MAIOR CHAVE válida entre das listas
+    int tamanhoMaiorChave = 0;//tamanho da MAIOR CHAVE válida entre das listas
 
     for(int i = 0; i < hTabela->capacidadeTotal; i++){
 
@@ -315,14 +315,11 @@ void HashImprimeNaOrdem(TabelaHASH *hTabela){
     }
 
     //chamar o RADIX SORT após preencher o 'vetorRadix'
-    bool verificador = RadixSortSonGoku(vetorRadix, tamanhoVetorRadix, );
+    bool verificador = RadixSortSonGoku(vetorRadix, tamanhoVetorRadix, tamanhoMaiorChave);
 
     if(verificador == false){
         
-        if(tamanhoMaiorChave <= 1)
-            printf("\n\t ERRO - Tabela de elemento unitário ou vazia...\n");
-        else
-            printf("\n\t ERRO - Não foi possível executar Radix Sort em Hash...\n");
+        printf("\n\t ERRO - Não foi possível executar Radix Sort em Hash...\n");
         
         free(vetorRadix);
         return;
@@ -331,7 +328,7 @@ void HashImprimeNaOrdem(TabelaHASH *hTabela){
     //IMPRESSÃO DAS CHAVES E DAS TABELAS
     for(int j = 0; j < tamanhoVetorRadix; j++){
 
-        printf("%s:\t", vetorRadix[j].entradaTabela->chave);//chave da tabela na posição do vetorRadix
+        printf("%s: ", vetorRadix[j].entradaTabela->chave);//chave da tabela na posição do vetorRadix
         listaImprimir(vetorRadix[j].entradaTabela->palavrasLista);
         printf("\n");
     }
