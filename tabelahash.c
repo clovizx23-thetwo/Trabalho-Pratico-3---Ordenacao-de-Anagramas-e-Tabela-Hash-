@@ -205,7 +205,7 @@ A ordenação começará pela última posição da maior chave e terminará na p
 O objetivo é trabalhar com um vetor auxiliar VetorRadix onde as entradas da Tabela serão índices.
 */
 
-void CoutingSortCaracteres(RadixPortas *vetorRadix, RadixPortas *vetorAuxB, int tamanhoVetorRadix, int posicaoChaveNaTabela){
+void CountingSortCaracteres(RadixPortas *vetorRadix, RadixPortas *vetorAuxB, int tamanhoVetorRadix, int posicaoChaveNaTabela){
 
     int countingOcorrencias[27] = {0};//26 letras + 1 posição para o índice 0 (talvez seja uma palavra menor que a maior)
     int index = 0;
