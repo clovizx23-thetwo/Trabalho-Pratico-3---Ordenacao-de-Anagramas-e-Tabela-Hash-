@@ -181,24 +181,73 @@ int HashInserir(TabelaHASH *hTabela, char *palavraChave, char *palavraNova){
 }
 
 /*
-SUGESTÃO:
+PARA O RADIX:
 Os dígitos serão substituídos por caracteres.
-O algoritmo estável é o Counting Sort.
-A ordenação começará pela última posição da maior chave e terminará na primeira posição.
 */
-
 int IndicesDasLetras(RadixPortas radix, int posicao){//transformar cada caractere da palavra como uma posição (índice numérico pra um caractere)
     
     if(posicao >= radix.tamanhoDaKey)
         return 0;
+    /*como a função retorna um indice, o indice 0 vai representar
+    uma palavra menor que a maior, SEM CARACTERE nessa posição (anterior à letra 'a')*/
+
     //Guarda o índice numérico do caracter na palavra chave (posição de uma letra)
     int index = radix.entradaTabela->chave[posicao] - 'a' + 1;
 
     return index;
 }
 
-bool RadixSortSonGoku(TabelaHash *hash, ){
+/*
+Usaremos novamente o Counting Sort, mas agora para ordenar as
+CHAVES DA TABELA HASH, conforme a ordem alfabética delas.
 
+A ordenação começará pela última posição da maior chave e terminará na primeira posição.
+O objetivo é trabalhar com um vetor auxiliar VetorRadix onde as entradas da Tabela serão índices.
+*/
+
+void CoutingSortCaracteres(RadixPortas *vetorRadix, RadixPortas *vetorAuxB, int tamanhoVetorRadix, int posicaoChaveNaTabela){
+
+    int countingOcorrencias[27] = {0};//26 letras + 1 posição para o índice 0 (talvez seja uma palavra menor que a maior)
+    int index = 0;
+
+    //contagem dos CARACTERES da palavra que está na posição 'i' do vetorRadix, na posição 'posicaoChaveNaTabela' da palavra
+    for(int i = 0; i < tamanhoVetorRadix; i++){
+
+        index = IndicesDasLetras(vetorRadix[i], posicaoChaveNaTabela);
+        //o vetorRadix é um vetor de estruturas RadixPortas, que tem PONTEIROS pra EntradaHASH
+
+        countingOcorrencias[index]++;
+    }
+
+    /*acumula quantas vezes cada letra apareceu (das 26 letras), para saber
+    a posição final de cada uma delas no vetor auxiliar*/
+    for(int i = 1; i < 27; i++){
+        countingOcorrencias[i] += countingOcorrencias[i - 1];
+    }//vai servir pra descobrir onde colocar cada letra no vetor em ordem alfabética
+
+    int indexAux;
+    //vai percorrer o vetorRadix de trás pra frente, garantir a estabilidade do algoritmo
+    //DECREMENTAR o vetor de Ocorrencias impede a sobrescrita no vetorAuxB
+    for(int tf = tamanhoVetorRadix - 1; tf >= 0; tf--){
+
+        indexAux = IndicesDasLetras(vetorRadix[tf], posicaoChaveNaTabela);
+
+        countingOcorrencias[indexAux]--;//decrementa a contagem de ocorrências da letra que está sendo processada
+
+        int indexFinal = countingOcorrencias[indexAux];//pega a posição decisiva do índice da letra no vetor auxiliar
+
+        vetorAuxB[indexFinal] = vetorRadix[tf];//o resultado da ordenação vai ser armazenado no vetor auxiliar
+    }
+
+    //a próxima passagem do Counting Sort vai receber o resultado da passagem anterior.
+    for(int copia = 0; copia < tamanhoVetorRadix; copia++){
+        vetorRadix[copia] = vetorAuxB[copia];
+        //copia o vetor auxiliar de volta pro vetor original
+    }
+}
+
+//Usa o Counting Sort para ordenar as CHAVES da Tabela Hash, conforme a ordem alfabética delas.
+bool RadixSortSonGoku(RadixPortas *vetorRadiz, int tamanhoVetorRadix, int tamanhoMaiorChave){
 }
 
 void HashImprimeNaOrdem(TabelaHASH *hTabela){

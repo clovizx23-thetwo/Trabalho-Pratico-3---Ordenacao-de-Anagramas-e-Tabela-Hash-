@@ -62,7 +62,7 @@ int main(int argc, char *argv[]) {
 
     TabelaHASH tabela;
     // Cria a tabela com o dobro do número de palavras pra sobrar espaço e evitar colisões
-    int capacidade = nPalavras * 2;
+    int capacidade = nPalavras * 2;//contabiliza as palavras ates de inicializar a tabela hash
     if (HashInicializar(&tabela, capacidade) != 1) {
         printf("Erro ao inicializar tabela hash!\n");
         listaLiberar(palavras);
